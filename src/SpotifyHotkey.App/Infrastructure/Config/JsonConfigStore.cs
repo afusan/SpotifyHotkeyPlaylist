@@ -46,7 +46,8 @@ public sealed class JsonConfigStore
         {
             ClientId = "YOUR_SPOTIFY_CLIENT_ID",
             RedirectUri = "http://127.0.0.1:5777/callback",
-            PlaylistId = "YOUR_TARGET_PLAYLIST_ID",
+            PlaylistId = "YOUR_FAVORITE_PLAYLIST_ID",
+            UseCurrentPlaylist = true,
             HotKey = "Ctrl+Alt+L",
             CheckDuplicates = true,
             MaxDuplicatePages = 20,

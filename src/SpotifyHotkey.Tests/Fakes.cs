@@ -36,14 +36,23 @@ internal sealed class StubSpotifyClient : ISpotifyClient
 {
     public CurrentTrack? Current { get; set; }
     public bool ContainsResult { get; set; }
+    public bool EditableResult { get; set; } = true;
     public Exception? GetThrows { get; set; }
 
     public bool ContainsCalled { get; private set; }
     public bool AddCalled { get; private set; }
     public string? AddedUri { get; private set; }
+    public string? AddedPlaylistId { get; private set; }
+    public string? EditableCheckedId { get; private set; }
 
     public Task<CurrentTrack?> GetCurrentTrackAsync(CancellationToken ct) =>
         GetThrows is not null ? Task.FromException<CurrentTrack?>(GetThrows) : Task.FromResult(Current);
+
+    public Task<bool> IsPlaylistEditableAsync(string playlistId, CancellationToken ct)
+    {
+        EditableCheckedId = playlistId;
+        return Task.FromResult(EditableResult);
+    }
 
     public Task<bool> PlaylistContainsAsync(string playlistId, string trackUri, CancellationToken ct)
     {
@@ -55,6 +64,7 @@ internal sealed class StubSpotifyClient : ISpotifyClient
     {
         AddCalled = true;
         AddedUri = trackUri;
+        AddedPlaylistId = playlistId;
         return Task.CompletedTask;
     }
 }

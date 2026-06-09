@@ -21,6 +21,7 @@ internal sealed class SpotifyApiClient : ISpotifyClient
     private readonly IAuthService _auth;
     private readonly ILog _log;
     private readonly int _maxDuplicatePages;
+    private string? _cachedUserId;
 
     public SpotifyApiClient(HttpClient http, IAuthService auth, ILog log, int maxDuplicatePages)
     {
@@ -51,6 +52,55 @@ internal sealed class SpotifyApiClient : ISpotifyClient
             : "";
 
         return new CurrentTrack(dto.Item.Id ?? "", dto.Item.Uri!, dto.Item.Name ?? "", artist, dto.Context?.Uri);
+    }
+
+    public async Task<bool> IsPlaylistEditableAsync(string playlistId, CancellationToken ct)
+    {
+        try
+        {
+            var userId = await GetCurrentUserIdAsync(ct).ConfigureAwait(false);
+            if (string.IsNullOrEmpty(userId)) return false;
+
+            using var req = await AuthorizedRequestAsync(
+                HttpMethod.Get,
+                $"{Base}/playlists/{Uri.EscapeDataString(playlistId)}?fields=owner(id),collaborative", ct)
+                .ConfigureAwait(false);
+            using var resp = await _http.SendAsync(req, ct).ConfigureAwait(false);
+            ThrowIfUnauthorized(resp);
+            if (!resp.IsSuccessStatusCode) return false;
+
+            await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            var info = await JsonSerializer.DeserializeAsync(stream, AppJsonContext.Default.PlaylistInfoResponse, ct)
+                .ConfigureAwait(false);
+            if (info is null) return false;
+
+            return info.Collaborative || string.Equals(info.Owner?.Id, userId, StringComparison.Ordinal);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw; // 認可エラーは上位で再認証扱い
+        }
+        catch (Exception ex)
+        {
+            _log.Warn($"プレイリスト編集可否の判定に失敗（フォールバックへ）: {ex.Message}");
+            return false;
+        }
+    }
+
+    private async Task<string?> GetCurrentUserIdAsync(CancellationToken ct)
+    {
+        if (_cachedUserId is not null) return _cachedUserId;
+
+        using var req = await AuthorizedRequestAsync(HttpMethod.Get, $"{Base}/me", ct).ConfigureAwait(false);
+        using var resp = await _http.SendAsync(req, ct).ConfigureAwait(false);
+        ThrowIfUnauthorized(resp);
+        resp.EnsureSuccessStatusCode();
+
+        await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        var me = await JsonSerializer.DeserializeAsync(stream, AppJsonContext.Default.MeResponse, ct)
+            .ConfigureAwait(false);
+        _cachedUserId = me?.Id;
+        return _cachedUserId;
     }
 
     public async Task<bool> PlaylistContainsAsync(string playlistId, string trackUri, CancellationToken ct)

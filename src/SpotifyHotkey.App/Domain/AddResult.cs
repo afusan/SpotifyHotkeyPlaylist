@@ -15,5 +15,9 @@ public enum AddOutcome
     Failed,
 }
 
-/// <summary>ユースケースの実行結果。結果種別と対象トラック・補足メッセージを持つ。</summary>
-public sealed record AddResult(AddOutcome Outcome, CurrentTrack? Track = null, string? Message = null);
+/// <summary>
+/// ユースケースの実行結果。結果種別・対象トラック・追加先ラベル・補足メッセージを持つ。
+/// <paramref name="Target"/> は追加先の説明（例「再生中」「お気に入り」）。
+/// </summary>
+public sealed record AddResult(
+    AddOutcome Outcome, CurrentTrack? Track = null, string? Message = null, string? Target = null);

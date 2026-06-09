@@ -12,7 +12,7 @@
 - [ ] ユーザ提供の Client ID / Playlist ID での動作確認
 
 ## 将来（pendList と連動）
-- [ ] 「再生中のプレイリスト」への動的追加（context 利用）
+- [x] 「再生中のプレイリスト」への動的追加（context 利用・編集可否で お気に入りへフォールバック）
 - [ ] Native AOT publish の確立（MSVC 前提）と単体 exe 配布
 - [ ] 設定 GUI（現状は config.json 手編集）
 - [ ] レイテンシ計測・カバレッジ目標の設定

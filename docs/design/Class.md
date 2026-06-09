@@ -6,13 +6,13 @@
 ## Domain 層（モデル）
 | クラス | 役割 |
 |---|---|
-| `CurrentTrack` | 再生中トラックの不変モデル。API DTO から必要項目のみ抽出。 |
+| `CurrentTrack` | 再生中トラックの不変モデル。API DTO から必要項目のみ抽出。再生元プレイリストID(`PlaylistContextId`)も導出。 |
 | `AddResult` / `AddOutcome` | 「追加」操作の結果（追加/重複/再生中なし/要再認証/失敗）。 |
 
 ## Application 層（ユースケース＋ポート）
 | クラス | 役割 |
 |---|---|
-| `AddCurrentTrackUseCase` | 「取得→(重複確認)→追加→通知/ログ」の手順を統括。UI/API 実体に非依存。 |
+| `AddCurrentTrackUseCase` | 「取得→追加先解決(再生中→お気に入り)→(重複確認)→追加→通知/ログ」を統括。UI/API 実体に非依存。 |
 | `ISpotifyClient` (port) | 本ツールが必要とする Spotify 操作の抽象。 |
 | `IAuthService` (port) | 有効なアクセストークン供給の抽象（PKCE/更新を隠蔽）。 |
 | `INotifier` (port) | ユーザ通知の抽象（Shell が実装）。 |
@@ -21,7 +21,7 @@
 ## Infrastructure 層（ポートの実装・外部 I/O）
 | クラス | 役割 |
 |---|---|
-| `SpotifyApiClient` (`ISpotifyClient`) | Web API 呼び出し。再生中取得・重複確認(ページング)・追加。 |
+| `SpotifyApiClient` (`ISpotifyClient`) | Web API 呼び出し。再生中取得・編集可否判定(所有/コラボ)・重複確認(ページング)・追加。 |
 | `SpotifyAuthService` (`IAuthService`) | PKCE 初回認可とリフレッシュ更新。Secret 不使用。 |
 | `LoopbackAuthListener` | 初回認可でブラウザを開き、ループバックで認可コードを受領。 |
 | `PkceGenerator` | code_verifier / code_challenge(S256) を生成する純粋関数群。 |

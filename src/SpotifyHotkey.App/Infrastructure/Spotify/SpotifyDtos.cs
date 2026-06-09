@@ -55,6 +55,24 @@ internal sealed class AddItemsRequest
     [JsonPropertyName("uris")] public string[] Uris { get; set; } = [];
 }
 
+/// <summary>GET /me のレスポンス（編集可否判定に使う現在ユーザID）。</summary>
+internal sealed class MeResponse
+{
+    [JsonPropertyName("id")] public string? Id { get; set; }
+}
+
+/// <summary>GET /playlists/{id}?fields=owner(id),collaborative のレスポンス。</summary>
+internal sealed class PlaylistInfoResponse
+{
+    [JsonPropertyName("owner")] public OwnerRef? Owner { get; set; }
+    [JsonPropertyName("collaborative")] public bool Collaborative { get; set; }
+}
+
+internal sealed class OwnerRef
+{
+    [JsonPropertyName("id")] public string? Id { get; set; }
+}
+
 /// <summary>トークンエンドポイントのレスポンス。</summary>
 internal sealed class TokenResponse
 {

@@ -82,8 +82,8 @@ internal sealed class TrayApplication : IDisposable
 
     private static string Describe(AddResult r) => r.Outcome switch
     {
-        AddOutcome.Added => $"追加: {r.Track?.Display}",
-        AddOutcome.Duplicate => $"追加済み: {r.Track?.Display}",
+        AddOutcome.Added => $"追加: {r.Track?.Display}（→{r.Target}）",
+        AddOutcome.Duplicate => $"追加済み: {r.Track?.Display}（{r.Target}）",
         AddOutcome.NothingPlaying => "再生中なし",
         AddOutcome.NotAuthorized => "要再認証",
         _ => $"失敗: {r.Message}",

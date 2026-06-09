@@ -69,7 +69,8 @@ internal static class Program
         // window/tray を先に作り、tray(INotifier) をユースケースへ共有
         using var window = new MessageWindow();
         using var tray = new TrayIcon(window.Handle, $"Spotify Hotkey ({hotkey.Text})");
-        var useCase = new AddCurrentTrackUseCase(apiClient, tray, log, config.PlaylistId, config.CheckDuplicates);
+        var useCase = new AddCurrentTrackUseCase(
+            apiClient, tray, log, config.PlaylistId, config.UseCurrentPlaylist, config.CheckDuplicates);
 
         using var app = new TrayApplication(window, tray, useCase, auth, log, logDir, hotkey);
 

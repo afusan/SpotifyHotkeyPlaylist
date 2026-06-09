@@ -21,6 +21,8 @@ namespace SpotifyHotkey.Infrastructure.Serialization;
 [JsonSerializable(typeof(PlaylistTracksResponse))]
 [JsonSerializable(typeof(AddItemsRequest))]
 [JsonSerializable(typeof(TokenResponse))]
+[JsonSerializable(typeof(MeResponse))]
+[JsonSerializable(typeof(PlaylistInfoResponse))]
 internal sealed partial class AppJsonContext : JsonSerializerContext
 {
 }

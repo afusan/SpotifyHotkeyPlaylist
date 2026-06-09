@@ -21,16 +21,28 @@ Spotify で再生中の曲を、グローバルホットキー一発で指定プ
    {
      "clientId": "（あなたの Client ID）",
      "redirectUri": "http://127.0.0.1:5777/callback",
-     "playlistId": "（追加先プレイリストID）",
+     "playlistId": "（お気に入り＝フォールバック先のプレイリストID）",
+     "useCurrentPlaylist": true,
      "hotkey": "Ctrl+Alt+L",
      "checkDuplicates": true,
      "maxDuplicatePages": 20
    }
    ```
+   - `playlistId`: **お気に入り(フォールバック)プレイリスト**。下記「追加先の決まり方」を参照。
+   - `useCurrentPlaylist`: `true` なら**再生中のプレイリスト**を優先追加先にする。
    - `hotkey`: `Ctrl` / `Alt` / `Shift` / `Win` ＋ `A-Z` / `0-9` / `F1-F24`（例 `Ctrl+Alt+L`, `Shift+F8`）。
    - `checkDuplicates`: 追加前に重複確認するか。
    - `maxDuplicatePages`: 重複確認で走査する最大ページ数（1ページ=100曲）。巨大プレイリストの暴走防止。
 3. 再起動するとタスクトレイにアイコンが常駐する。
+
+### 追加先の決まり方
+`useCurrentPlaylist: true` のとき、以下の順で追加先を決める:
+1. **再生中のプレイリスト**（あなたが編集できる＝自分の所有 or コラボの場合）。
+2. 上記が使えないとき（プレイリスト以外＝アルバム/いいね/ラジオから再生中、または
+   Discover Weekly 等の編集不可プレイリスト）→ **`playlistId`（お気に入り）** へ追加。
+
+`useCurrentPlaylist: false` のときは常に `playlistId` へ追加する。
+通知の末尾に追加先（`→再生中` / `→お気に入り`）が表示される。
 
 ## 使い方
 - 曲の再生中に **ホットキー（既定 `Ctrl+Alt+L`）** を押す → プレイリストへ追加し、バルーンで通知。

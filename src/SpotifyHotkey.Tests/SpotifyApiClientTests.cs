@@ -83,6 +83,58 @@ public class SpotifyApiClientTests
     }
 
     [Fact]
+    public async Task IsPlaylistEditable_true_when_owner_matches()
+    {
+        var handler = new StubHttpHandler
+        {
+            Responder = req => req.RequestUri!.AbsolutePath.EndsWith("/me")
+                ? Json("""{"id":"u1"}""")
+                : Json("""{"owner":{"id":"u1"},"collaborative":false}""")
+        };
+
+        Assert.True(await Build(handler).IsPlaylistEditableAsync("PL", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task IsPlaylistEditable_false_when_other_owner()
+    {
+        var handler = new StubHttpHandler
+        {
+            Responder = req => req.RequestUri!.AbsolutePath.EndsWith("/me")
+                ? Json("""{"id":"u1"}""")
+                : Json("""{"owner":{"id":"someoneElse"},"collaborative":false}""")
+        };
+
+        Assert.False(await Build(handler).IsPlaylistEditableAsync("PL", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task IsPlaylistEditable_true_when_collaborative()
+    {
+        var handler = new StubHttpHandler
+        {
+            Responder = req => req.RequestUri!.AbsolutePath.EndsWith("/me")
+                ? Json("""{"id":"u1"}""")
+                : Json("""{"owner":{"id":"someoneElse"},"collaborative":true}""")
+        };
+
+        Assert.True(await Build(handler).IsPlaylistEditableAsync("PL", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task IsPlaylistEditable_false_on_error()
+    {
+        var handler = new StubHttpHandler
+        {
+            Responder = req => req.RequestUri!.AbsolutePath.EndsWith("/me")
+                ? Json("""{"id":"u1"}""")
+                : new HttpResponseMessage(HttpStatusCode.NotFound)
+        };
+
+        Assert.False(await Build(handler).IsPlaylistEditableAsync("PL", CancellationToken.None));
+    }
+
+    [Fact]
     public async Task AddToPlaylist_posts_uri_in_body()
     {
         string? body = null;
