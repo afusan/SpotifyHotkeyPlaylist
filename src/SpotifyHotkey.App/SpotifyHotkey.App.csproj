@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- トレイ常駐アプリ: コンソールウィンドウを出さない -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>SpotifyHotkey</AssemblyName>
+    <RootNamespace>SpotifyHotkey</RootNamespace>
+
+    <!-- 配布: ランタイム不要の単体exeを狙う。AOT互換コードを保つため解析を有効化。
+         実際の AOT publish には MSVC が必要 (pendList 参照)。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.8" />
+  </ItemGroup>
+
+  <!-- テストプロジェクトへ internal を公開 (テスト容易性) -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="SpotifyHotkey.Tests" />
+  </ItemGroup>
+
+</Project>

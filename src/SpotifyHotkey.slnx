@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SpotifyHotkey.App/SpotifyHotkey.App.csproj" />
+  <Project Path="SpotifyHotkey.Tests/SpotifyHotkey.Tests.csproj" />
+</Solution>
